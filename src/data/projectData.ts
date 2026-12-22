@@ -449,6 +449,33 @@ export const ICSE_RESULTS: TestSampleResult[] = [
   },
 ]
 
+export const ICSE_PUBLICATION = {
+  abstractId: 'ID 81',
+  type: 'Conference Abstract · Book of Abstracts',
+  conference: 'The 7th International Conference on Science and Engineering (ICSE 2025)',
+  organizer: 'Fakultas Sains dan Teknologi, UIN Sunan Kalijaga Yogyakarta',
+  date: '3 Desember 2025',
+  title:
+    'Analysis of Water Quality Differences via Water Filtration Method using TDS Meter and DS18B20 Temperature Sensor based on ESP32 IoT',
+  authors: [
+    'Arham Athillah¹',
+    'Ahmad Zamroni Trikarta¹',
+    'Bintang Wisnu Pradana¹',
+    'Shofy Naila Az Zahra¹',
+    'Hanif Ubaidur Rohman¹',
+    'Rheznandya Wildhan¹',
+    'Zahra Zakila Anindha Rahmanti¹',
+    'Simeao Lourenco Correia da Silva²',
+    'Muhammad Galih Wonoseto¹*',
+  ],
+  affiliations: [
+    '¹ Program Studi Informatika, FST UIN Sunan Kalijaga Yogyakarta, Indonesia',
+    '² University Technology Petronas, Seri Iskandar, Perak, Malaysia',
+  ],
+  correspondingAuthor: 'Muhammad Galih Wonoseto',
+  keywords: ['Smart Water Filter', 'IoT', 'ESP32', 'TDS Meter', 'Water Quality Monitoring'],
+}
+
 export const TEAM_MEMBERS: TeamMember[] = [
   { name: 'Arham Athillah', nim: '23106050008', role: 'IoT & Software Developer' },
   { name: 'Ahmad Zamroni Trikarta', nim: '23106050017', role: 'IoT & Software Developer' },

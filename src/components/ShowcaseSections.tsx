@@ -1,6 +1,7 @@
-import { Cpu, Layers, Radio, Smartphone, Monitor, CheckCircle2, XCircle } from 'lucide-react'
+import { BookOpen, Cpu, Layers, Radio, Smartphone, Monitor, CheckCircle2, XCircle } from 'lucide-react'
 import {
   FILTER_LAYERS,
+  ICSE_PUBLICATION,
   ICSE_RESULTS,
   PINOUT_ROWS,
   PRODUCT_PHOTOS,
@@ -233,6 +234,53 @@ export function ShowcaseSections({ onFocus3DPart }: ShowcaseSectionsProps) {
             )
           })}
         </div>
+
+        {/* Verified Book of Abstracts Citation Card */}
+        <article className="mt-6 rounded-xl border border-[#DCE5EE] bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F7] pb-3">
+            <div className="flex items-center gap-2 text-[#0B6E8C]">
+              <BookOpen className="h-4 w-4" />
+              <span className="text-xs font-semibold">{ICSE_PUBLICATION.type}</span>
+            </div>
+            <span className="rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-xs font-semibold text-[#0C1B2A]">
+              {ICSE_PUBLICATION.abstractId} · {ICSE_PUBLICATION.date}
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-base font-bold leading-snug text-[#0C1B2A] sm:text-lg">
+            {ICSE_PUBLICATION.title}
+          </h3>
+          <p className="mt-1 text-xs font-medium text-[#0B6E8C]">
+            {ICSE_PUBLICATION.conference} — {ICSE_PUBLICATION.organizer}
+          </p>
+
+          <p className="mt-3 text-xs leading-relaxed text-[#0C1B2A]">
+            <span className="font-semibold text-[#4A6075]">Penulis (9): </span>
+            {ICSE_PUBLICATION.authors.join(', ')}
+          </p>
+
+          <ul className="mt-2 space-y-0.5 text-xs text-[#4A6075]">
+            {ICSE_PUBLICATION.affiliations.map((aff) => (
+              <li key={aff}>{aff}</li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF2F7] pt-3">
+            <div className="flex flex-wrap gap-1.5">
+              {ICSE_PUBLICATION.keywords.map((kw) => (
+                <span
+                  key={kw}
+                  className="rounded-md bg-[#F7FAFC] px-2 py-0.5 font-mono text-[11px] text-[#4A6075] ring-1 ring-[#DCE5EE]"
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
+            <span className="text-[11px] text-[#4A6075]">
+              *Corresponding author: {ICSE_PUBLICATION.correspondingAuthor}
+            </span>
+          </div>
+        </article>
       </section>
 
       {/* 4. Dokumentasi Prototipe Asli & Tim */}
