@@ -35,8 +35,9 @@ export interface SmartWaterFilter3DProps {
   cameraResetKey: number
 }
 
-const DEFAULT_CAMERA_POS: [number, number, number] = [3.75, 2.75, 3.95]
-const DEFAULT_CAMERA_TARGET: [number, number, number] = [0.05, 1.38, -0.1]
+const DEFAULT_CAMERA_POS: [number, number, number] = [4.8, 3.25, 5.05]
+const MOBILE_CAMERA_POS: [number, number, number] = [5.7, 3.75, 6.0]
+const DEFAULT_CAMERA_TARGET: [number, number, number] = [0.18, 1.45, -0.1]
 
 function useHoverCursor() {
   const [hovered, setHovered] = useState(false)
@@ -65,8 +66,10 @@ function CameraController({
   selectedPartId: string | null
   cameraResetKey: number
 }) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
+  const isCompact = size.width < 640
+  const hasAdjustedMobileInit = useRef(false)
   const animState = useRef<{
     active: boolean
     pos: THREE.Vector3
@@ -76,6 +79,16 @@ function CameraController({
     pos: new THREE.Vector3(...DEFAULT_CAMERA_POS),
     target: new THREE.Vector3(...DEFAULT_CAMERA_TARGET),
   })
+
+  // Pull camera slightly back on narrow portrait viewports so full diorama + bucket fit
+  useEffect(() => {
+    if (hasAdjustedMobileInit.current || selectedPartId) return
+    hasAdjustedMobileInit.current = true
+    if (isCompact) {
+      camera.position.set(...MOBILE_CAMERA_POS)
+      camera.updateProjectionMatrix()
+    }
+  }, [isCompact, camera, selectedPartId])
 
   useEffect(() => {
     if (selectedPartId && COMPONENT_SPECS[selectedPartId]) {
@@ -88,11 +101,11 @@ function CameraController({
 
   useEffect(() => {
     if (cameraResetKey > 0) {
-      animState.current.pos.set(...DEFAULT_CAMERA_POS)
+      animState.current.pos.set(...(isCompact ? MOBILE_CAMERA_POS : DEFAULT_CAMERA_POS))
       animState.current.target.set(...DEFAULT_CAMERA_TARGET)
       animState.current.active = true
     }
-  }, [cameraResetKey])
+  }, [cameraResetKey, isCompact])
 
   useFrame((_, delta) => {
     if (!animState.current.active || !controlsRef.current) return
@@ -116,7 +129,7 @@ function CameraController({
       dampingFactor={0.07}
       target={DEFAULT_CAMERA_TARGET}
       minDistance={1.5}
-      maxDistance={9.5}
+      maxDistance={11.5}
       maxPolarAngle={Math.PI / 2 - 0.03}
       onStart={() => {
         animState.current.active = false
@@ -569,7 +582,7 @@ function DioramaScene({
               <button
                 type="button"
                 onClick={() => onSelectPart(pin.id)}
-                className={`pointer-events-auto whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight transition-colors ${
+                className={`pointer-events-auto whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium tracking-tight transition-colors sm:px-2.5 sm:py-1 sm:text-[11px] ${
                   isSelected
                     ? 'bg-[#0C6E83] text-white ring-1 ring-white/80'
                     : 'bg-[#101418]/85 text-[#F4F5F3] ring-1 ring-white/15 hover:bg-[#0C6E83]'
