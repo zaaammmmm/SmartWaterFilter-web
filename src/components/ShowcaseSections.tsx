@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from './Reveal'
+import { WiringSchematic } from './WiringSchematic'
 import {
   FILTER_LAYERS,
   ICSE_PUBLICATION,
@@ -11,9 +12,15 @@ import {
 
 interface ShowcaseSectionsProps {
   onFocus3DPart: (partId: string, explode?: boolean) => void
+  activeWiringPartId: string | null
+  onSelectWiringPart: (partId: string | null) => void
 }
 
-export function ShowcaseSections({ onFocus3DPart }: ShowcaseSectionsProps) {
+export function ShowcaseSections({
+  onFocus3DPart,
+  activeWiringPartId,
+  onSelectWiringPart,
+}: ShowcaseSectionsProps) {
   const maxTdsScale = 600
   const epaLinePos = (500 / maxTdsScale) * 100
 
@@ -87,40 +94,58 @@ export function ShowcaseSections({ onFocus3DPart }: ShowcaseSectionsProps) {
           </div>
         </Reveal>
 
+        {/* Interactive Pin-to-Pin Schematic */}
+        <Reveal delayMs={60} className="mt-12">
+          <WiringSchematic
+            activePartId={activeWiringPartId}
+            onSelectPart={onSelectWiringPart}
+          />
+        </Reveal>
+
         <div className="mt-14 grid gap-14 lg:grid-cols-12">
-          {/* Left: 3-stage vertical typographic flow */}
-          <div className="space-y-8 border-l border-[#D8DDD8] pl-6 lg:col-span-5">
+          {/* Left: Structured IoT Data & Control Pipeline */}
+          <div className="space-y-7 border-l border-[#D8DDD8] pl-6 lg:col-span-5">
             <Reveal>
               <div>
-                <p className="font-mono text-xs text-[#0C6E83]">Edge Processing</p>
+                <p className="font-mono text-xs text-[#0C6E83]">01 · Akuisisi Edge (1000 ms)</p>
                 <h3 className="mt-1 text-base font-semibold text-[#101418]">ESP32-WROOM-32</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#53606E]">
-                  Kompensasi suhu <code className="text-xs">0.02/°C</code>, konversi <code className="text-xs">EC = TDS / 0.64</code>, auto-stop tangki penuh (&le; 5 cm), dan pelacak umur filter 50 siklus.
+                  ADC 12-bit membaca 50 sampel dengan median filter (tolak noise jika <code className="text-xs">stdDev &gt; 150</code>), kompensasi suhu <code className="text-xs">0.02/°C</code>, dan konversi <code className="text-xs">EC = TDS / 0.64</code>.
+                </p>
+                <p className="mt-2 font-mono text-[11px] text-[#53606E]">
+                  Auto-stop: jarak &le; 5 cm · TDS &gt; 1000 ppm · siklus &ge; 50x
                 </p>
               </div>
             </Reveal>
             <Reveal delayMs={70}>
               <div>
-                <p className="font-mono text-xs text-[#0C6E83]">Telemetry Transport</p>
-                <h3 className="mt-1 text-base font-semibold text-[#101418]">MQTT Broker & Cloud</h3>
+                <p className="font-mono text-xs text-[#0C6E83]">02 · Protokol Dua Arah</p>
+                <h3 className="mt-1 text-base font-semibold text-[#101418]">MQTT Broker & Blynk Cloud</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#53606E]">
-                  Publish JSON ke <code className="text-xs">smartwater/data</code> pada <code className="text-xs">broker.emqx.io:1883</code> serta menerima perintah kendali lewat <code className="text-xs">smartwater/control</code>.
+                  Publish JSON 512-byte ke <code className="text-xs">smartwater/data</code> pada <code className="text-xs">broker.emqx.io:1883</code> (QoS 0), plus kanal perintah <code className="text-xs">smartwater/control</code> dan pin virtual Blynk <code className="text-xs">V0 / V1</code>.
+                </p>
+                <p className="mt-2 font-mono text-[11px] text-[#53606E]">
+                  Cmd: START_PUMP · STOP_PUMP · ALARM_OFF · RESET_USE_COUNT
                 </p>
               </div>
             </Reveal>
             <Reveal delayMs={140}>
               <div>
-                <p className="font-mono text-xs text-[#0C6E83]">User Interface</p>
-                <h3 className="mt-1 text-base font-semibold text-[#101418]">Dashboard Python & Blynk</h3>
+                <p className="font-mono text-xs text-[#0C6E83]">03 · Antarmuka Operator</p>
+                <h3 className="mt-1 text-base font-semibold text-[#101418]">Dashboard Python & Mobile</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#53606E]">
-                  Antarmuka desktop CustomTkinter menampilkan grafik pemakaian filter secara real-time, dilengkapi kontrol pompa jarak jauh melalui Blynk.
+                  Aplikasi desktop <code className="text-xs">dashboard_ui.py</code> (CustomTkinter + Matplotlib) memplot riwayat siklus filter dan kontrol pompa bersama aplikasi Blynk iOS/Android.
                 </p>
               </div>
             </Reveal>
           </div>
 
-          {/* Right: Clean Hairline Pinout Ledger */}
+          {/* Right: Interactive Hairline Pinout Ledger synced with SVG schematic */}
           <Reveal delayMs={90} className="lg:col-span-7">
+            <div className="mb-3 flex items-center justify-between text-xs text-[#53606E]">
+              <span className="font-medium text-[#101418]">Tabel Pemetaan Pinout</span>
+              <span>Klik baris untuk menyorot kabel pada skematik</span>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] border-collapse text-left text-sm">
                 <thead>
@@ -132,16 +157,25 @@ export function ShowcaseSections({ onFocus3DPart }: ShowcaseSectionsProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D8DDD8]">
-                  {PINOUT_ROWS.map((row) => (
-                    <tr key={row.component}>
-                      <td className="py-3.5 pr-4 font-medium text-[#101418]">{row.component}</td>
-                      <td className="py-3.5 pr-4 font-mono text-xs font-medium text-[#0C6E83] tabular-nums">
-                        {row.pin}
-                      </td>
-                      <td className="py-3.5 pr-4 font-mono text-xs text-[#53606E]">{row.protocol}</td>
-                      <td className="py-3.5 text-xs text-[#53606E]">{row.role}</td>
-                    </tr>
-                  ))}
+                  {PINOUT_ROWS.map((row) => {
+                    const active = activeWiringPartId === row.partId
+                    return (
+                      <tr
+                        key={row.component}
+                        onClick={() => onSelectWiringPart(active ? null : row.partId)}
+                        className={`cursor-pointer transition-colors ${
+                          active ? 'bg-[#0C6E83]/12' : 'hover:bg-black/[0.025]'
+                        }`}
+                      >
+                        <td className="py-3.5 pr-4 font-medium text-[#101418]">{row.component}</td>
+                        <td className="py-3.5 pr-4 font-mono text-xs font-semibold text-[#0C6E83] tabular-nums">
+                          {row.pin}
+                        </td>
+                        <td className="py-3.5 pr-4 font-mono text-xs text-[#53606E]">{row.protocol}</td>
+                        <td className="py-3.5 text-xs text-[#53606E]">{row.role}</td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>

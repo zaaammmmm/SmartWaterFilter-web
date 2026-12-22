@@ -375,15 +375,115 @@ export const FILTER_LAYERS: FilterLayerSpec[] = [
   },
 ]
 
+export interface WiringPinConnection {
+  espPin: string
+  targetPin: string
+  signalType: 'adc' | 'onewire' | 'digital_out' | 'digital_in' | 'power'
+  label: string
+}
+
+export interface WiringNodeSpec {
+  partId: string
+  title: string
+  side: 'left' | 'right'
+  protocol: string
+  powerNote: string
+  connections: WiringPinConnection[]
+}
+
+export const WIRING_NODES: WiringNodeSpec[] = [
+  {
+    partId: 'tds-input',
+    title: 'Sensor TDS / EC Input',
+    side: 'left',
+    protocol: 'ADC1_CH6 · 12-bit (0–4095)',
+    powerNote: 'VCC (3.3V / 5V) & GND standar',
+    connections: [
+      { espPin: 'GPIO 34', targetPin: 'AO (Signal)', signalType: 'adc', label: 'Tegangan analog TDS air kotor' },
+    ],
+  },
+  {
+    partId: 'ds18b20-input',
+    title: 'DS18B20 Suhu Input',
+    side: 'left',
+    protocol: '1-Wire Digital · 10-bit',
+    powerNote: 'VCC & GND standar (data 1-Wire)',
+    connections: [
+      { espPin: 'GPIO 32', targetPin: 'DQ (Data)', signalType: 'onewire', label: 'Suhu air baku untuk kompensasi TDS' },
+    ],
+  },
+  {
+    partId: 'tds-output',
+    title: 'Sensor TDS / EC Output',
+    side: 'left',
+    protocol: 'ADC1_CH7 · 12-bit (0–4095)',
+    powerNote: 'VCC (3.3V / 5V) & GND standar',
+    connections: [
+      { espPin: 'GPIO 35', targetPin: 'AO (Signal)', signalType: 'adc', label: 'Tegangan analog TDS air bersih' },
+    ],
+  },
+  {
+    partId: 'ds18b20-output',
+    title: 'DS18B20 Suhu Output',
+    side: 'left',
+    protocol: '1-Wire Digital · 10-bit',
+    powerNote: 'VCC & GND standar (data 1-Wire)',
+    connections: [
+      { espPin: 'GPIO 33', targetPin: 'DQ (Data)', signalType: 'onewire', label: 'Suhu air hasil untuk kompensasi TDS' },
+    ],
+  },
+  {
+    partId: 'hcsr04',
+    title: 'Ultrasonik HC-SR04',
+    side: 'right',
+    protocol: 'Digital Pulse (0.0343 cm/µs)',
+    powerNote: 'VCC (5V standar modul) & GND',
+    connections: [
+      { espPin: 'GPIO 13', targetPin: 'TRIG', signalType: 'digital_out', label: 'Pulsa pemicu 10 µs' },
+      { espPin: 'GPIO 12', targetPin: 'ECHO', signalType: 'digital_in', label: 'Pulsa pantulan jarak air' },
+    ],
+  },
+  {
+    partId: 'relay',
+    title: 'Relay Module → DC Water Pump',
+    side: 'right',
+    protocol: 'Digital Out (Active HIGH)',
+    powerNote: 'VCC/GND modul + kontak COM/NO daya pompa',
+    connections: [
+      { espPin: 'GPIO 25', targetPin: 'IN (Control)', signalType: 'digital_out', label: 'Kontrol saklar pompa (HIGH = ON)' },
+    ],
+  },
+  {
+    partId: 'buzzer',
+    title: 'Buzzer Alarm Aktif',
+    side: 'right',
+    protocol: 'Digital Out',
+    powerNote: 'VCC/Signal (+) & GND (-)',
+    connections: [
+      { espPin: 'GPIO 5', targetPin: 'I/O (+)', signalType: 'digital_out', label: 'Bunyi saat penuh / filter habis' },
+    ],
+  },
+  {
+    partId: 'led',
+    title: 'LED Indikator Status',
+    side: 'right',
+    protocol: 'Digital Out',
+    powerNote: 'Anoda GPIO 2 · Katoda GND',
+    connections: [
+      { espPin: 'GPIO 2', targetPin: 'Anoda (+)', signalType: 'digital_out', label: 'Menyala sinkron status pompa' },
+    ],
+  },
+]
+
 export const PINOUT_ROWS = [
-  { component: 'HC-SR04 Ultrasonic (TRIG / ECHO)', pin: 'GPIO 13 / GPIO 12', protocol: 'Digital Pulse', role: 'Deteksi level air tangki input' },
-  { component: 'Relay Module (DC Water Pump)', pin: 'GPIO 25', protocol: 'Digital Out (HIGH)', role: 'Saklar otomatis pompa air' },
-  { component: 'Buzzer Alarm', pin: 'GPIO 5', protocol: 'Digital Out', role: 'Notifikasi penuh / batas filter' },
-  { component: 'LED Indikator', pin: 'GPIO 2', protocol: 'Digital Out', role: 'Indikator status pompa aktif' },
-  { component: 'DS18B20 Suhu Input', pin: 'GPIO 32', protocol: '1-Wire (10-bit)', role: 'Kompensasi suhu TDS input' },
-  { component: 'TDS / EC Meter Input', pin: 'GPIO 34', protocol: 'ADC1_CH6 (12-bit)', role: 'Ukur kualitas air kotor' },
-  { component: 'DS18B20 Suhu Output', pin: 'GPIO 33', protocol: '1-Wire (10-bit)', role: 'Kompensasi suhu TDS output' },
-  { component: 'TDS / EC Meter Output', pin: 'GPIO 35', protocol: 'ADC1_CH7 (12-bit)', role: 'Verifikasi kualitas air bersih' },
+  { partId: 'hcsr04', component: 'HC-SR04 Ultrasonic (TRIG / ECHO)', pin: 'GPIO 13 / GPIO 12', protocol: 'Digital Pulse', role: 'Deteksi level air tangki input' },
+  { partId: 'relay', component: 'Relay Module (DC Water Pump)', pin: 'GPIO 25', protocol: 'Digital Out (HIGH)', role: 'Saklar otomatis pompa air' },
+  { partId: 'buzzer', component: 'Buzzer Alarm', pin: 'GPIO 5', protocol: 'Digital Out', role: 'Notifikasi penuh / batas filter' },
+  { partId: 'led', component: 'LED Indikator', pin: 'GPIO 2', protocol: 'Digital Out', role: 'Indikator status pompa aktif' },
+  { partId: 'ds18b20-input', component: 'DS18B20 Suhu Input', pin: 'GPIO 32', protocol: '1-Wire (10-bit)', role: 'Kompensasi suhu TDS input' },
+  { partId: 'tds-input', component: 'TDS / EC Meter Input', pin: 'GPIO 34', protocol: 'ADC1_CH6 (12-bit)', role: 'Ukur kualitas air kotor' },
+  { partId: 'ds18b20-output', component: 'DS18B20 Suhu Output', pin: 'GPIO 33', protocol: '1-Wire (10-bit)', role: 'Kompensasi suhu TDS output' },
+  { partId: 'tds-output', component: 'TDS / EC Meter Output', pin: 'GPIO 35', protocol: 'ADC1_CH7 (12-bit)', role: 'Verifikasi kualitas air bersih' },
 ]
 
 export const ICSE_RESULTS: TestSampleResult[] = [

@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import {
   ArrowDown,
   BellOff,
+  CircuitBoard,
   Layers,
   Play,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
 import { SmartWaterFilter3D } from './components/SmartWaterFilter3D'
 import { ShowcaseSections } from './components/ShowcaseSections'
 import { Reveal } from './components/Reveal'
+import { MiniComponentSchematic, resolveWiringPartId } from './components/WiringSchematic'
 import { COMPONENT_SPECS, ICSE_RESULTS, type PartCategory } from './data/projectData'
 
 const STAGE2_SAMPLES = ICSE_RESULTS.filter((r) => r.passed)
@@ -32,6 +34,8 @@ export default function App() {
   const [exploded, setExploded] = useState(false)
   const [showLabels, setShowLabels] = useState(true)
   const [cameraResetKey, setCameraResetKey] = useState(0)
+  const [showMiniSchematic, setShowMiniSchematic] = useState(false)
+  const [activeWiringPartId, setActiveWiringPartId] = useState<string | null>('hcsr04')
 
   // Live IoT simulation mirroring main.cpp logic
   const [sampleId, setSampleId] = useState(STAGE2_SAMPLES[0].id)
@@ -159,6 +163,17 @@ export default function App() {
   )
 
   const selectedSpec = selectedPartId ? COMPONENT_SPECS[selectedPartId] : null
+  const hasSchematic =
+    selectedSpec &&
+    (selectedSpec.id === 'esp32' || resolveWiringPartId(selectedSpec.id) !== null)
+
+  const handleOpenFullSchematic = useCallback(
+    (resolvedId: string) => {
+      setActiveWiringPartId(resolvedId || null)
+      scrollToTarget('#arsitektur')
+    },
+    [scrollToTarget],
+  )
 
   return (
     <div className="min-h-screen bg-[#F4F5F3] text-[#101418]">
@@ -527,6 +542,28 @@ export default function App() {
                   <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#CBD5E1]">
                     {selectedSpec.summary}
                   </p>
+                  {hasSchematic && (
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() => setShowMiniSchematic((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                          showMiniSchematic
+                            ? 'bg-[#0C6E83] text-white'
+                            : 'bg-white/10 text-[#F4F5F3] hover:bg-white/15'
+                        }`}
+                      >
+                        <CircuitBoard className="h-3.5 w-3.5" />
+                        {showMiniSchematic ? 'Tutup Skematik' : 'Lihat Skematik'}
+                      </button>
+                      {showMiniSchematic && (
+                        <MiniComponentSchematic
+                          partId={selectedSpec.id}
+                          onOpenFull={handleOpenFullSchematic}
+                        />
+                      )}
+                    </div>
+                  )}
                   <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm leading-relaxed text-[#9AA6B2]">
                     {selectedSpec.details.map((line, i) => (
                       <li key={i} className="flex gap-3">
@@ -546,7 +583,11 @@ export default function App() {
         </div>
       </section>
 
-      <ShowcaseSections onFocus3DPart={handleFocus3DPart} />
+      <ShowcaseSections
+        onFocus3DPart={handleFocus3DPart}
+        activeWiringPartId={activeWiringPartId}
+        onSelectWiringPart={setActiveWiringPartId}
+      />
     </div>
   )
 }

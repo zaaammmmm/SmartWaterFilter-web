@@ -37,6 +37,18 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Theme focus rings from palette; suppress default blue ring on pointer clicks */
+  :focus:not(:focus-visible),
+  svg :focus,
+  canvas:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-hydro);
+    outline-offset: 2px;
+  }
+
   /* Tactile press feedback for interactive controls */
   button:not(:disabled) {
     transition: transform 150ms var(--ease-ui), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
