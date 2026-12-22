@@ -1,0 +1,27 @@
+{
+  "name": "Smart Water Filter IoT",
+  "short_name": "SmartFilter",
+  "description": "Prototipe penyaring air gravitasi 6 lapis berbasis ESP32 IoT dan digital twin 3D.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0C6E83",
+  "background_color": "#F4F5F3",
+  "icons": [
+    {
+      "src": "/logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -183,9 +183,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => scrollToTarget('#hero')}
-            className="text-sm font-semibold tracking-tight text-[#101418]"
+            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#101418]"
           >
-            Smart Water Filter
+            <img src="/logo/logo.svg" alt="" className="h-7 w-7" aria-hidden="true" />
+            <span>Smart Water Filter</span>
           </button>
           <nav className="flex items-center gap-7 text-sm text-[#53606E]">
             <button type="button" onClick={() => scrollToTarget('#studio-3d')} className="hover:text-[#101418]">
