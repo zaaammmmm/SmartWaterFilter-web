@@ -36,6 +36,7 @@ export default function App() {
   const [cameraResetKey, setCameraResetKey] = useState(0)
   const [showMiniSchematic, setShowMiniSchematic] = useState(false)
   const [activeWiringPartId, setActiveWiringPartId] = useState<string | null>('hcsr04')
+  const [isScrolled, setIsScrolled] = useState(false)
 
   // Live IoT simulation mirroring main.cpp logic
   const [sampleId, setSampleId] = useState(STAGE2_SAMPLES[0].id)
@@ -45,10 +46,16 @@ export default function App() {
   const [useCount, setUseCount] = useState(17)
   const [progress, setProgress] = useState(0)
 
-  // Lenis smooth scroll setup (respects prefers-reduced-motion)
+  // Lenis smooth scroll + docked/floating navbar state
   useEffect(() => {
+    const onNativeScroll = () => setIsScrolled(window.scrollY > 24)
+    onNativeScroll()
+    window.addEventListener('scroll', onNativeScroll, { passive: true })
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
+    if (prefersReduced) {
+      return () => window.removeEventListener('scroll', onNativeScroll)
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -56,6 +63,9 @@ export default function App() {
       smoothWheel: true,
     })
     lenisRef.current = lenis
+    lenis.on('scroll', ({ scroll }: { scroll: number }) => {
+      setIsScrolled(scroll > 24)
+    })
 
     let rafId = 0
     const raf = (time: number) => {
@@ -65,6 +75,7 @@ export default function App() {
     rafId = window.requestAnimationFrame(raf)
 
     return () => {
+      window.removeEventListener('scroll', onNativeScroll)
       window.cancelAnimationFrame(rafId)
       lenis.destroy()
       lenisRef.current = null
@@ -72,10 +83,18 @@ export default function App() {
   }, [])
 
   const scrollToTarget = useCallback((selector: string) => {
+    if (selector === '#hero') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0)
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      return
+    }
     const el = document.querySelector(selector) as HTMLElement | null
     if (!el) return
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -24 })
+      lenisRef.current.scrollTo(el, { offset: -84 })
     } else {
       el.scrollIntoView({ behavior: 'smooth' })
     }
@@ -177,36 +196,53 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F3] text-[#101418]">
-      {/* Quiet Architectural Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#D8DDD8]/80 bg-[#F4F5F3]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8">
-          <button
-            type="button"
-            onClick={() => scrollToTarget('#hero')}
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#101418]"
+      {/* Fixed at top, floating pill on scroll */}
+      <header
+        className={`pointer-events-none fixed inset-x-0 top-0 z-40 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isScrolled ? 'px-4 pt-3 sm:px-6' : 'px-0 pt-0'
+        }`}
+      >
+        <div
+          className={`pointer-events-auto mx-auto backdrop-blur-md transition-[max-width,border-radius,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isScrolled
+              ? 'max-w-4xl rounded-full bg-[#F4F5F3]/92 shadow-[0_12px_32px_-8px_rgba(16,20,24,0.16)]'
+              : 'max-w-full rounded-none border-b border-[#D8DDD8]/90 bg-[#F4F5F3]/95'
+          }`}
+        >
+          <div
+            className={`mx-auto flex items-center justify-between transition-[padding,max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isScrolled ? 'max-w-4xl px-5 py-2.5 sm:px-6' : 'max-w-6xl px-6 py-4 lg:px-8'
+            }`}
           >
-            <img src="/logo/logo.svg" alt="" className="h-7 w-7" aria-hidden="true" />
-            <span>Smart Water Filter</span>
-          </button>
-          <nav className="flex items-center gap-7 text-sm text-[#53606E]">
-            <button type="button" onClick={() => scrollToTarget('#studio-3d')} className="hover:text-[#101418]">
-              Model 3D
+            <button
+              type="button"
+              onClick={() => scrollToTarget('#hero')}
+              className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#101418]"
+            >
+              <img src="/logo/logo.svg" alt="" className="h-7 w-7" aria-hidden="true" />
+              <span>Smart Water Filter</span>
             </button>
-            <button type="button" onClick={() => scrollToTarget('#filtrasi')} className="hover:text-[#101418]">
-              Filtrasi
-            </button>
-            <button type="button" onClick={() => scrollToTarget('#arsitektur')} className="hidden hover:text-[#101418] sm:inline">
-              Arsitektur
-            </button>
-            <button type="button" onClick={() => scrollToTarget('#riset')} className="hover:text-[#101418]">
-              Riset ICSE
-            </button>
-            <button type="button" onClick={() => scrollToTarget('#dokumentasi')} className="hidden hover:text-[#101418] md:inline">
-              Prototipe
-            </button>
-          </nav>
+            <nav className="flex items-center gap-5 text-sm text-[#53606E] sm:gap-7">
+              <button type="button" onClick={() => scrollToTarget('#studio-3d')} className="hover:text-[#101418]">
+                Model 3D
+              </button>
+              <button type="button" onClick={() => scrollToTarget('#filtrasi')} className="hover:text-[#101418]">
+                Filtrasi
+              </button>
+              <button type="button" onClick={() => scrollToTarget('#arsitektur')} className="hidden hover:text-[#101418] sm:inline">
+                Arsitektur
+              </button>
+              <button type="button" onClick={() => scrollToTarget('#riset')} className="hover:text-[#101418]">
+                Riset ICSE
+              </button>
+              <button type="button" onClick={() => scrollToTarget('#dokumentasi')} className="hidden hover:text-[#101418] md:inline">
+                Prototipe
+              </button>
+            </nav>
+          </div>
         </div>
       </header>
+      <div className="h-[61px]" aria-hidden="true" />
 
       {/* 1. Full-Viewport Editorial Hero */}
       <section id="hero" className="mx-auto flex min-h-[calc(100vh-65px)] max-w-6xl flex-col justify-between px-6 pt-14 pb-12 lg:px-8 lg:pt-20">
