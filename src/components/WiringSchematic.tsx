@@ -106,7 +106,7 @@ export function WiringSchematic({ activePartId, onSelectPart }: FullSchematicPro
   return (
     <div className="overflow-hidden rounded-xl border border-[#26303A] bg-[#0D1116] text-[#F4F5F3]">
       {/* Technical Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
         <div>
           <h3 className="text-sm font-semibold text-white">
             Skematik Hardware & Routing Pin ESP32-WROOM-32
@@ -116,7 +116,7 @@ export function WiringSchematic({ activePartId, onSelectPart }: FullSchematicPro
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-[#CBD5E1]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] text-[#CBD5E1] sm:gap-4 sm:text-[11px]">
           {(['adc', 'onewire', 'digital_out', 'digital_in'] as const).map((type) => (
             <span key={type} className="inline-flex items-center gap-1.5">
               <span
@@ -127,6 +127,32 @@ export function WiringSchematic({ activePartId, onSelectPart }: FullSchematicPro
             </span>
           ))}
         </div>
+      </div>
+
+      {/* Mobile Quick-Select Pills & Horizontal Scroll Hint */}
+      <div className="border-b border-white/10 px-4 py-3 md:hidden">
+        <div className="flex flex-wrap gap-1.5">
+          {WIRING_NODES.map((n) => {
+            const active = resolvedId === n.partId
+            return (
+              <button
+                key={n.partId}
+                type="button"
+                onClick={() => onSelectPart(active ? null : n.partId)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                  active
+                    ? 'bg-[#0C6E83] text-white'
+                    : 'bg-white/5 text-[#CBD5E1] ring-1 ring-white/10'
+                }`}
+              >
+                {n.title.replace(' → DC Water Pump', '').replace('Sensor ', '')}
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-2 font-mono text-[10px] text-[#9AA6B2]">
+          Geser diagram ke kanan/kiri untuk melihat seluruh jalur pin.
+        </p>
       </div>
 
       {/* EDA Blueprint SVG Canvas */}
@@ -430,7 +456,7 @@ export function WiringSchematic({ activePartId, onSelectPart }: FullSchematicPro
       </div>
 
       {/* Focused Detail Bar or Honest Firmware Footnote */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#11171F] px-5 py-3.5 text-xs sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#11171F] px-4 py-3.5 text-xs sm:px-6">
         {activeNode ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="font-semibold text-white">{activeNode.title}:</span>
@@ -474,8 +500,8 @@ export function MiniComponentSchematic({
 
   if (partId === 'esp32') {
     return (
-      <div className="mt-5 rounded-lg border border-white/15 bg-[#0D1116] p-4">
-        <div className="flex items-center justify-between gap-2">
+      <div className="mt-5 rounded-lg border border-white/15 bg-[#0D1116] p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-medium text-[#38BDF8]">
             PINOUT HUB ESP32 (9 GPIO TERPETAKAN)
           </span>
@@ -487,7 +513,7 @@ export function MiniComponentSchematic({
             Buka di Skematik Lengkap
           </button>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[11px] text-[#CBD5E1]">
+        <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 font-mono text-[11px] text-[#CBD5E1] sm:grid-cols-2">
           <div>GPIO 34 · TDS In (ADC)</div>
           <div>GPIO 13/12 · HC-SR04</div>
           <div>GPIO 32 · Suhu In (1-Wire)</div>
@@ -504,8 +530,8 @@ export function MiniComponentSchematic({
   if (!node) return null
 
   return (
-    <div className="mt-5 rounded-lg border border-white/15 bg-[#0D1116] p-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="mt-5 rounded-lg border border-white/15 bg-[#0D1116] p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] font-medium text-[#38BDF8]">
           RANGKAIAN PIN KOMPONEN
         </span>

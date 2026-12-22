@@ -5,11 +5,13 @@ import {
   BellOff,
   CircuitBoard,
   Layers,
+  Menu,
   Play,
   RefreshCw,
   RotateCcw,
   Square,
   Tag,
+  X,
 } from 'lucide-react'
 import { SmartWaterFilter3D } from './components/SmartWaterFilter3D'
 import { ShowcaseSections } from './components/ShowcaseSections'
@@ -37,6 +39,7 @@ export default function App() {
   const [showMiniSchematic, setShowMiniSchematic] = useState(false)
   const [activeWiringPartId, setActiveWiringPartId] = useState<string | null>('hcsr04')
   const [isScrolled, setIsScrolled] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // Live IoT simulation mirroring main.cpp logic
   const [sampleId, setSampleId] = useState(STAGE2_SAMPLES[0].id)
@@ -83,6 +86,7 @@ export default function App() {
   }, [])
 
   const scrollToTarget = useCallback((selector: string) => {
+    setMobileMenuOpen(false)
     if (selector === '#hero') {
       if (lenisRef.current) {
         lenisRef.current.scrollTo(0)
@@ -199,7 +203,7 @@ export default function App() {
       {/* Fixed at top, floating pill on scroll */}
       <header
         className={`pointer-events-none fixed inset-x-0 top-0 z-40 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isScrolled ? 'px-4 pt-3 sm:px-6' : 'px-0 pt-0'
+          isScrolled ? 'px-3 pt-2.5 sm:px-6 sm:pt-3' : 'px-0 pt-0'
         }`}
       >
         <div
@@ -211,59 +215,97 @@ export default function App() {
         >
           <div
             className={`mx-auto flex items-center justify-between transition-[padding,max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isScrolled ? 'max-w-4xl px-5 py-2.5 sm:px-6' : 'max-w-6xl px-6 py-4 lg:px-8'
+              isScrolled ? 'max-w-4xl px-4 py-2.5 sm:px-6' : 'max-w-6xl px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8'
             }`}
           >
             <button
               type="button"
               onClick={() => scrollToTarget('#hero')}
-              className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#101418]"
+              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[#101418] sm:gap-2.5"
             >
-              <img src="/logo/logo.svg" alt="" className="h-7 w-7" aria-hidden="true" />
+              <img src="/logo/logo.svg" alt="" className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
               <span>Smart Water Filter</span>
             </button>
-            <nav className="flex items-center gap-5 text-sm text-[#53606E] sm:gap-7">
+
+            {/* Desktop Nav */}
+            <nav className="hidden items-center gap-6 text-sm text-[#53606E] md:flex lg:gap-7">
               <button type="button" onClick={() => scrollToTarget('#studio-3d')} className="hover:text-[#101418]">
                 Model 3D
               </button>
               <button type="button" onClick={() => scrollToTarget('#filtrasi')} className="hover:text-[#101418]">
                 Filtrasi
               </button>
-              <button type="button" onClick={() => scrollToTarget('#arsitektur')} className="hidden hover:text-[#101418] sm:inline">
+              <button type="button" onClick={() => scrollToTarget('#arsitektur')} className="hover:text-[#101418]">
                 Arsitektur
               </button>
               <button type="button" onClick={() => scrollToTarget('#riset')} className="hover:text-[#101418]">
                 Riset ICSE
               </button>
-              <button type="button" onClick={() => scrollToTarget('#dokumentasi')} className="hidden hover:text-[#101418] md:inline">
+              <button type="button" onClick={() => scrollToTarget('#dokumentasi')} className="hover:text-[#101418]">
                 Prototipe
               </button>
             </nav>
+
+            {/* Mobile Nav Toggle */}
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#101418] hover:bg-black/5 md:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Navigasi seluler"
+            className="pointer-events-auto mx-auto mt-2 max-w-4xl rounded-2xl border border-[#D8DDD8] bg-[#F4F5F3]/98 p-2 shadow-[0_16px_32px_-12px_rgba(16,20,24,0.2)] backdrop-blur-md md:hidden"
+          >
+            {[
+              { id: '#studio-3d', label: 'Model 3D & Simulasi' },
+              { id: '#filtrasi', label: '6 Lapis Filtrasi' },
+              { id: '#arsitektur', label: 'Arsitektur IoT & Pinout' },
+              { id: '#riset', label: 'Validasi ICSE 2025' },
+              { id: '#dokumentasi', label: 'Prototipe & Tim' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToTarget(item.id)}
+                className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#101418] hover:bg-black/5"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
-      <div className="h-[61px]" aria-hidden="true" />
+      <div className="h-[57px] sm:h-[61px]" aria-hidden="true" />
 
       {/* 1. Full-Viewport Editorial Hero */}
-      <section id="hero" className="mx-auto flex min-h-[calc(100vh-65px)] max-w-6xl flex-col justify-between px-6 pt-14 pb-12 lg:px-8 lg:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+      <section id="hero" className="mx-auto flex min-h-[calc(100vh-57px)] max-w-6xl flex-col justify-between px-4 pt-8 pb-10 sm:min-h-[calc(100vh-61px)] sm:px-6 sm:pt-14 sm:pb-12 lg:px-8 lg:pt-20">
+        <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
             <Reveal>
-              <h1 className="font-display text-[clamp(2.4rem,5.2vw,4.3rem)] leading-[1.06] font-bold text-[#101418]">
+              <h1 className="font-display text-[clamp(2rem,7.2vw,4.3rem)] leading-[1.08] font-bold text-[#101418]">
                 Menjernihkan air, membaca setiap molekulnya secara langsung.
               </h1>
             </Reveal>
             <Reveal delayMs={90}>
-              <p className="mt-7 max-w-[54ch] text-base leading-relaxed text-[#53606E] sm:text-lg">
+              <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-[#53606E] sm:mt-7 sm:text-lg">
                 Prototipe filtrasi gravitasi enam lapis berbasis ESP32 yang memantau TDS, konduktivitas listrik, suhu, dan ketinggian air secara real-time melalui MQTT dan Blynk.
               </p>
             </Reveal>
             <Reveal delayMs={160}>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => scrollToTarget('#studio-3d')}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#101418] px-6 py-3 text-sm font-medium text-[#F4F5F3] hover:bg-[#0C6E83]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#101418] px-5 py-2.5 text-sm font-medium text-[#F4F5F3] hover:bg-[#0C6E83] sm:px-6 sm:py-3"
                 >
                   Eksplorasi Model 3D
                   <ArrowDown className="h-4 w-4" />
@@ -271,7 +313,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => scrollToTarget('#riset')}
-                  className="rounded-full border border-[#C6CDC6] px-6 py-3 text-sm font-medium text-[#101418] hover:border-[#101418]"
+                  className="rounded-full border border-[#C6CDC6] px-5 py-2.5 text-sm font-medium text-[#101418] hover:border-[#101418] sm:px-6 sm:py-3"
                 >
                   Data Uji ICSE 2025
                 </button>
@@ -282,14 +324,14 @@ export default function App() {
           <div className="lg:col-span-5">
             <Reveal variant="clip" delayMs={120}>
               <figure>
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#101418]">
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#101418] sm:aspect-[4/5]">
                   <img
                     src="/photos/expo-angle.jpg"
                     alt="Prototipe fisik Smart Water Filter ESP32 pada Expo UINIC 7.0"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <figcaption className="mt-3 flex items-center justify-between text-xs text-[#53606E]">
+                <figcaption className="mt-2.5 flex items-center justify-between text-xs text-[#53606E]">
                   <span>Prototipe fisik · Expo UINIC 7.0</span>
                   <span className="font-mono">UIN Sunan Kalijaga</span>
                 </figcaption>
@@ -300,7 +342,7 @@ export default function App() {
 
         {/* Hairline Architectural Spec Strip */}
         <Reveal delayMs={220}>
-          <div className="mt-16 grid grid-cols-2 gap-y-6 border-t border-[#D8DDD8] pt-6 sm:grid-cols-4 sm:gap-x-8">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-[#D8DDD8] pt-5 sm:mt-16 sm:grid-cols-4 sm:gap-x-8 sm:pt-6">
             <div>
               <p className="text-xs text-[#53606E]">Pengendali Utama</p>
               <p className="mt-1 font-mono text-sm font-medium text-[#101418]">ESP32-WROOM-32</p>
@@ -322,27 +364,27 @@ export default function App() {
       </section>
 
       {/* 2. Full-Bleed Dark 3D Digital Twin Studio */}
-      <section id="studio-3d" className="bg-[#101418] py-24 text-[#F4F5F3] lg:py-28">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+      <section id="studio-3d" className="bg-[#101418] py-16 text-[#F4F5F3] sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
+            <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-6 sm:gap-6 sm:pb-8 lg:flex-row lg:items-end">
               <div className="max-w-xl">
-                <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   Digital twin interaktif
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#9AA6B2] sm:text-base">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#9AA6B2] sm:mt-3 sm:text-base">
                   Putar diorama, bedah enam lapisan filter dalam mode exploded, atau aktifkan simulasi pompa yang mengikuti logika <code className="text-[#E2E8F0]">main.cpp</code>.
                 </p>
               </div>
 
               {/* Quiet Sample Switcher */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {STAGE2_SAMPLES.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => handleSelectSample(s.id)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 ${
                       sampleId === s.id
                         ? 'bg-[#F4F5F3] text-[#101418]'
                         : 'border border-white/15 text-[#9AA6B2] hover:border-white/40 hover:text-white'
@@ -355,49 +397,51 @@ export default function App() {
             </div>
           </Reveal>
 
-          {/* Wide Unobstructed 3D Stage */}
-          <div className="relative mt-8 h-[480px] w-full overflow-hidden rounded-xl border border-white/10 sm:h-[580px]">
-            <SmartWaterFilter3D
-              selectedPartId={selectedPartId}
-              onSelectPart={(id) => {
-                setSelectedPartId(id)
-                if (id && COMPONENT_SPECS[id]) {
-                  setActiveCategory(COMPONENT_SPECS[id].category)
-                }
-              }}
-              exploded={exploded}
-              isPumpOn={isPumpOn}
-              isAlarmActive={isAlarmActive}
-              showLabels={showLabels}
-              cameraResetKey={cameraResetKey}
-            />
+          {/* Wide Unobstructed 3D Stage (Dock below canvas on mobile, floating overlay on sm+) */}
+          <div className="relative mt-6 sm:mt-8">
+            <div className="relative h-[360px] w-full overflow-hidden rounded-xl border border-white/10 sm:h-[520px] lg:h-[580px]">
+              <SmartWaterFilter3D
+                selectedPartId={selectedPartId}
+                onSelectPart={(id) => {
+                  setSelectedPartId(id)
+                  if (id && COMPONENT_SPECS[id]) {
+                    setActiveCategory(COMPONENT_SPECS[id].category)
+                  }
+                }}
+                exploded={exploded}
+                isPumpOn={isPumpOn}
+                isAlarmActive={isAlarmActive}
+                showLabels={showLabels}
+                cameraResetKey={cameraResetKey}
+              />
 
-            {/* Top-left subtle state readout */}
-            <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2.5">
-              <span
-                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-medium ${
-                  isPumpOn
-                    ? 'bg-[#15803D] text-white'
-                    : 'bg-[#101418]/80 text-[#9AA6B2] ring-1 ring-white/15'
-                }`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${isPumpOn ? 'bg-white animate-pulse' : 'bg-[#64748B]'}`} />
-                POMPA {isPumpOn ? 'ON' : 'OFF'}
-              </span>
-              {isAlarmActive && (
-                <span className="rounded-full bg-[#DC2626] px-3 py-1 font-mono text-[11px] font-medium text-white">
-                  ALARM: {useCount >= MAX_USE_COUNT ? 'GANTI FILTER' : 'TANGKI PENUH'}
+              {/* Top-left subtle state readout */}
+              <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2 sm:top-4 sm:left-4">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium sm:px-3 sm:text-[11px] ${
+                    isPumpOn
+                      ? 'bg-[#15803D] text-white'
+                      : 'bg-[#101418]/80 text-[#9AA6B2] ring-1 ring-white/15'
+                  }`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${isPumpOn ? 'bg-white animate-pulse' : 'bg-[#64748B]'}`} />
+                  POMPA {isPumpOn ? 'ON' : 'OFF'}
                 </span>
-              )}
+                {isAlarmActive && (
+                  <span className="rounded-full bg-[#DC2626] px-2.5 py-1 font-mono text-[10px] font-medium text-white sm:px-3 sm:text-[11px]">
+                    ALARM: {useCount >= MAX_USE_COUNT ? 'GANTI FILTER' : 'TANGKI PENUH'}
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Bottom minimal control dock */}
-            <div className="absolute right-4 bottom-4 left-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
+            {/* Minimal control dock (below canvas on mobile, floating inside on sm+) */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:absolute sm:right-4 sm:bottom-4 sm:left-4 sm:mt-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={handleTogglePump}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white sm:px-4 sm:py-2 ${
                     isPumpOn ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-[#0C6E83] hover:bg-[#0A5A6C]'
                   }`}
                 >
@@ -408,23 +452,23 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setExploded((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium sm:px-4 sm:py-2 ${
                     exploded
                       ? 'bg-[#B86B21] text-white'
-                      : 'bg-[#101418]/85 text-[#F4F5F3] ring-1 ring-white/20 hover:bg-white/10'
+                      : 'bg-white/10 text-[#F4F5F3] ring-1 ring-white/20 hover:bg-white/15 sm:bg-[#101418]/85'
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5" />
-                  {exploded ? 'Tutup Exploded' : 'Exploded View'}
+                  {exploded ? 'Tutup Exploded' : 'Exploded'}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowLabels((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium sm:px-3.5 sm:py-2 ${
                     showLabels
                       ? 'bg-white/15 text-white ring-1 ring-white/25'
-                      : 'bg-[#101418]/80 text-[#9AA6B2] ring-1 ring-white/15'
+                      : 'bg-white/5 text-[#9AA6B2] ring-1 ring-white/15 sm:bg-[#101418]/80'
                   }`}
                 >
                   <Tag className="h-3.5 w-3.5" />
@@ -435,7 +479,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsAlarmActive(false)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3.5 py-2 text-xs font-medium text-[#78350F]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1.5 text-xs font-medium text-[#78350F] sm:px-3.5 sm:py-2"
                   >
                     <BellOff className="h-3.5 w-3.5" />
                     Matikan Alarm
@@ -449,7 +493,7 @@ export default function App() {
                   setSelectedPartId(null)
                   setCameraResetKey((k) => k + 1)
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#101418]/85 px-3.5 py-2 text-xs font-medium text-[#CBD5E1] ring-1 ring-white/15 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] ring-1 ring-white/15 hover:text-white sm:bg-[#101418]/85 sm:px-3.5 sm:py-2"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -458,7 +502,7 @@ export default function App() {
           </div>
 
           {/* Hairline Telemetry Strip (Zero Cards) */}
-          <div className="mt-8 grid grid-cols-2 gap-y-6 border-y border-white/10 py-6 sm:grid-cols-5 sm:gap-x-6">
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-y border-white/10 py-5 sm:mt-8 sm:grid-cols-5 sm:gap-x-6 sm:py-6">
             <div>
               <p className="text-xs text-[#9AA6B2]">Input TDS / EC</p>
               <p className="mt-1 font-mono text-lg font-medium text-[#F59E0B] tabular-nums">

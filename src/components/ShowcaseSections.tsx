@@ -25,16 +25,16 @@ export function ShowcaseSections({
   const epaLinePos = (500 / maxTdsScale) * 100
 
   return (
-    <div className="mx-auto max-w-6xl space-y-32 px-6 py-28 lg:space-y-40 lg:px-8 lg:py-36">
+    <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 sm:space-y-28 sm:px-6 sm:py-24 lg:space-y-40 lg:px-8 lg:py-36">
       {/* 3. Urutan 6 Lapis Filtrasi Gravitasi (Sticky Editorial Sequence) */}
       <section id="filtrasi" className="scroll-mt-24">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="grid gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <Reveal>
-              <h2 className="font-display text-3xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
+              <h2 className="font-display text-2xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
                 Enam lapis filtrasi gravitasi
               </h2>
-              <p className="mt-5 max-w-[38ch] text-sm leading-relaxed text-[#53606E] sm:text-base">
+              <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#53606E] sm:mt-5 sm:text-base">
                 Air turun dari menara atas melewati enam media penyaring tanpa pompa tambahan. Pilih lapisan untuk membuka potongan 3D-nya.
               </p>
             </Reveal>
@@ -47,7 +47,7 @@ export function ShowcaseSections({
                   <button
                     type="button"
                     onClick={() => onFocus3DPart(layer.partId, true)}
-                    className="group grid w-full grid-cols-12 items-baseline gap-4 py-6 text-left transition-colors hover:bg-black/[0.02]"
+                    className="group grid w-full grid-cols-12 items-baseline gap-x-3 gap-y-2 py-5 text-left transition-colors hover:bg-black/[0.02] sm:gap-4 sm:py-6"
                   >
                     <span className="col-span-2 font-mono text-xs text-[#53606E] sm:col-span-1">
                       0{layer.order}
@@ -85,26 +85,26 @@ export function ShowcaseSections({
       <section id="arsitektur" className="scroll-mt-24">
         <Reveal>
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
+            <h2 className="font-display text-2xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
               Arsitektur IoT dan pemetaan pin
             </h2>
-            <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:text-base">
+            <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:mt-4 sm:text-base">
               Firmware <code className="text-[#101418]">main.cpp</code> membaca lima sensor tiap 1000 ms dengan 50-sample median filter, lalu menyinkronkan telemetri dua arah lewat MQTT dan Blynk.
             </p>
           </div>
         </Reveal>
 
         {/* Interactive Pin-to-Pin Schematic */}
-        <Reveal delayMs={60} className="mt-12">
+        <Reveal delayMs={60} className="mt-8 sm:mt-12">
           <WiringSchematic
             activePartId={activeWiringPartId}
             onSelectPart={onSelectWiringPart}
           />
         </Reveal>
 
-        <div className="mt-14 grid gap-14 lg:grid-cols-12">
+        <div className="mt-10 grid gap-10 sm:mt-14 sm:gap-14 lg:grid-cols-12">
           {/* Left: Structured IoT Data & Control Pipeline */}
-          <div className="space-y-7 border-l border-[#D8DDD8] pl-6 lg:col-span-5">
+          <div className="space-y-6 border-l border-[#D8DDD8] pl-4 sm:space-y-7 sm:pl-6 lg:col-span-5">
             <Reveal>
               <div>
                 <p className="font-mono text-xs text-[#0C6E83]">01 · Akuisisi Edge (1000 ms)</p>
@@ -142,18 +142,18 @@ export function ShowcaseSections({
 
           {/* Right: Interactive Hairline Pinout Ledger synced with SVG schematic */}
           <Reveal delayMs={90} className="lg:col-span-7">
-            <div className="mb-3 flex items-center justify-between text-xs text-[#53606E]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#53606E]">
               <span className="font-medium text-[#101418]">Tabel Pemetaan Pinout</span>
               <span>Klik baris untuk menyorot kabel pada skematik</span>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+            <div>
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#101418] text-xs font-medium text-[#53606E]">
-                    <th className="py-3 pr-4">Komponen</th>
-                    <th className="py-3 pr-4">Pin</th>
-                    <th className="py-3 pr-4">Protokol</th>
-                    <th className="py-3">Peran</th>
+                    <th className="py-3 pr-3 sm:pr-4">Komponen</th>
+                    <th className="py-3 pr-3 sm:pr-4">Pin</th>
+                    <th className="hidden py-3 pr-4 sm:table-cell">Protokol</th>
+                    <th className="hidden py-3 md:table-cell">Peran</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D8DDD8]">
@@ -167,12 +167,22 @@ export function ShowcaseSections({
                           active ? 'bg-[#0C6E83]/12' : 'hover:bg-black/[0.025]'
                         }`}
                       >
-                        <td className="py-3.5 pr-4 font-medium text-[#101418]">{row.component}</td>
-                        <td className="py-3.5 pr-4 font-mono text-xs font-semibold text-[#0C6E83] tabular-nums">
-                          {row.pin}
+                        <td className="py-3 pr-3 font-medium text-[#101418] sm:py-3.5 sm:pr-4">
+                          <div>{row.component}</div>
+                          <div className="mt-0.5 text-[11px] font-normal text-[#53606E] md:hidden">
+                            {row.role}
+                          </div>
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs text-[#53606E]">{row.protocol}</td>
-                        <td className="py-3.5 text-xs text-[#53606E]">{row.role}</td>
+                        <td className="py-3 pr-2 font-mono text-xs font-semibold text-[#0C6E83] tabular-nums sm:py-3.5 sm:pr-4">
+                          <div>{row.pin}</div>
+                          <div className="mt-0.5 font-normal text-[10px] text-[#53606E] sm:hidden">
+                            {row.protocol}
+                          </div>
+                        </td>
+                        <td className="hidden py-3.5 pr-4 font-mono text-xs text-[#53606E] sm:table-cell">
+                          {row.protocol}
+                        </td>
+                        <td className="hidden py-3.5 text-xs text-[#53606E] md:table-cell">{row.role}</td>
                       </tr>
                     )
                   })}
@@ -186,16 +196,16 @@ export function ShowcaseSections({
       {/* 5. Validasi Riset ICSE 2025 & Sitasi ID 81 */}
       <section id="riset" className="scroll-mt-24">
         <Reveal>
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
             <div className="max-w-2xl">
-              <h2 className="font-display text-3xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
+              <h2 className="font-display text-2xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
                 Validasi pengujian ICSE 2025
               </h2>
-              <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:text-base">
+              <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:mt-4 sm:text-base">
                 Perbandingan TDS dan EC sebelum dan sesudah filtrasi terhadap ambang batas US EPA SMCL (500 ppm). Kegagalan Tahap I memicu redesain susunan filter menjadi 6 lapis.
               </p>
             </div>
-            <div className="flex items-center gap-5 text-xs text-[#53606E]">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#53606E] sm:gap-5">
               <span className="inline-flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#B86B21]" /> Input
               </span>
@@ -281,7 +291,7 @@ export function ShowcaseSections({
 
         {/* Academic Publication Sheet — Book of Abstracts ID 81 */}
         <Reveal delayMs={80}>
-          <article className="mt-14 rounded-xl border border-[#C6CDC6] bg-white/70 p-7 sm:p-10">
+          <article className="mt-10 rounded-xl border border-[#C6CDC6] bg-white/70 p-5 sm:mt-14 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8DDD8] pb-4 text-xs">
               <span className="font-mono font-medium text-[#0C6E83]">{ICSE_PUBLICATION.type}</span>
               <span className="font-mono text-[#53606E]">
@@ -319,20 +329,20 @@ export function ShowcaseSections({
       <section id="dokumentasi" className="scroll-mt-24">
         <Reveal>
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
+            <h2 className="font-display text-2xl leading-[1.12] font-bold text-[#101418] sm:text-4xl">
               Prototipe fisik dan tim pengembang
             </h2>
-            <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:text-base">
+            <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#53606E] sm:mt-4 sm:text-base">
               Dokumentasi unit perangkat keras nyata yang dipamerkan pada Expo UINIC 7.0 oleh Kelompok 3, Program Studi Informatika, UIN Sunan Kalijaga Yogyakarta.
             </p>
           </div>
         </Reveal>
 
         {/* Asymmetric Editorial Photo Spread */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-12">
+        <div className="mt-8 grid gap-6 sm:mt-12 lg:grid-cols-12">
           <Reveal variant="clip" className="lg:col-span-6">
             <figure>
-              <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#101418]">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#101418] sm:aspect-[4/5]">
                 <img
                   src={PRODUCT_PHOTOS[1].src}
                   alt={PRODUCT_PHOTOS[1].title}
@@ -351,7 +361,7 @@ export function ShowcaseSections({
             {[PRODUCT_PHOTOS[2], PRODUCT_PHOTOS[3]].map((photo, idx) => (
               <Reveal key={photo.src} variant="clip" delayMs={80 + idx * 70}>
                 <figure>
-                  <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#101418]">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#101418] sm:aspect-[4/5]">
                     <img
                       src={photo.src}
                       alt={photo.title}
