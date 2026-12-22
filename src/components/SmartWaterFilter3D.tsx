@@ -815,10 +815,10 @@ function DioramaScene({
               <button
                 type="button"
                 onClick={() => onSelectPart(pin.id)}
-                className={`pointer-events-auto whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm transition-colors ${
+                className={`pointer-events-auto whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight transition-colors ${
                   isSelected
-                    ? 'bg-[#0B6E8C] text-white ring-2 ring-white/80'
-                    : 'bg-[#0C1B2A]/85 text-[#F7FAFC] hover:bg-[#0B6E8C]'
+                    ? 'bg-[#0C6E83] text-white ring-1 ring-white/80'
+                    : 'bg-[#101418]/85 text-[#F4F5F3] ring-1 ring-white/15 hover:bg-[#0C6E83]'
                 }`}
               >
                 {spec.shortLabel}
@@ -834,14 +834,17 @@ export function SmartWaterFilter3D(props: SmartWaterFilter3DProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null)
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#0C1B2A]">
+    <div
+      data-lenis-prevent
+      className="relative h-full w-full overflow-hidden rounded-xl bg-[#101418]"
+    >
       <Canvas
         shadows="percentage"
         dpr={[1, 2]}
         camera={{ position: DEFAULT_CAMERA_POS, fov: 40, near: 0.1, far: 60 }}
         onPointerMissed={() => props.onSelectPart(null)}
       >
-        <color attach="background" args={['#0C1B2A']} />
+        <color attach="background" args={['#101418']} />
         <ambientLight intensity={0.45} />
         <directionalLight
           position={[5, 8, 5]}
