@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-paper: #F4F5F3;
+    --bg-stage: #101418;
+    --ink-primary: #101418;
+    --ink-secondary: #53606E;
+    --accent-hydro: #0C6E83;
+    --accent-sediment: #B86B21;
+    --accent-clean: #15803D;
+    --rule-hairline: #D8DDD8;
+    --ease-expo-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    color: var(--ink-primary);
+    background-color: var(--bg-paper);
+    text-rendering: optimizeLegibility;
+  }
+
+  .font-display {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Theme focus rings from palette; suppress default blue ring on pointer clicks */
+  :focus:not(:focus-visible),
+  svg :focus,
+  canvas:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-hydro);
+    outline-offset: 2px;
+  }
+
+  /* Tactile press feedback for interactive controls */
+  button:not(:disabled) {
+    transition: transform 150ms var(--ease-ui), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+/* Section & editorial image reveals (GPU composited) */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 720ms var(--ease-expo-out), transform 720ms var(--ease-expo-out);
+  will-change: opacity, transform;
+}
+
+.reveal-block[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-clip {
+  clip-path: inset(0 0 12% 0);
+  opacity: 0;
+  transform: scale(1.03);
+  transition: clip-path 880ms var(--ease-expo-out), opacity 720ms var(--ease-expo-out), transform 880ms var(--ease-expo-out);
+  will-change: clip-path, opacity, transform;
+}
+
+.reveal-clip[data-visible="true"] {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block,
+  .reveal-clip {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+}

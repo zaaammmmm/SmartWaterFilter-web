@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Transparent-background Geometric Water Drop -->
+  <path
+    d="M256 36C256 36 108 216 108 328C108 409.738 174.262 476 256 476C337.738 476 404 409.738 404 328C404 216 256 36 256 36Z"
+    fill="#0C6E83"
+  />
+
+  <!-- IoT Sensor Node & Signal Arc -->
+  <path
+    d="M210 190C222.5 177.5 238.5 171 256 171C273.5 171 289.5 177.5 302 190"
+    stroke="#7DD3FC"
+    stroke-width="18"
+    stroke-linecap="round"
+  />
+  <circle cx="256" cy="224" r="22" fill="#F4F5F3"/>
+
+  <!-- 3-Stage Filtration Strata Bars -->
+  <line x1="176" y1="304" x2="336" y2="304" stroke="#F4F5F3" stroke-width="22" stroke-linecap="round"/>
+  <line x1="194" y1="354" x2="318" y2="354" stroke="#7DD3FC" stroke-width="22" stroke-linecap="round"/>
+  <line x1="218" y1="404" x2="294" y2="404" stroke="#F4F5F3" stroke-width="22" stroke-linecap="round"/>
+</svg>
