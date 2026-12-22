@@ -31,7 +31,7 @@ const CATEGORY_LABELS: Record<PartCategory, string> = {
 
 export default function App() {
   const lenisRef = useRef<Lenis | null>(null)
-  const [selectedPartId, setSelectedPartId] = useState<string | null>('esp32')
+  const [selectedPartId, setSelectedPartId] = useState<string | null>(null)
   const [activeCategory, setActiveCategory] = useState<PartCategory>('electronics')
   const [exploded, setExploded] = useState(false)
   const [showLabels, setShowLabels] = useState(true)
@@ -655,9 +655,18 @@ export default function App() {
                   </ul>
                 </div>
               ) : (
-                <p className="text-sm text-[#9AA6B2]">
-                  Klik salah satu komponen di model 3D atau pilih dari daftar di samping untuk melihat pin GPIO dan fungsi detailnya.
-                </p>
+                <div>
+                  <span className="text-xs font-medium text-[#38BDF8]">Ikhtisar Prototipe</span>
+                  <h3 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                    Unit Lengkap Smart Water Filter
+                  </h3>
+                  <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#CBD5E1]">
+                    Sistem terdiri dari ember sumber eksternal, pompa DC, menara gelas input dengan sensor level HC-SR04, tabung filtrasi 6 lapis gravitasi, gelas output bersih, serta dek elektronik ESP32.
+                  </p>
+                  <p className="mt-5 border-t border-white/10 pt-4 text-xs text-[#9AA6B2]">
+                    Klik salah satu komponen atau pin pada model 3D, atau pilih dari daftar di samping untuk memfokuskan kamera dan melihat skematik pin GPIO.
+                  </p>
+                </div>
               )}
             </div>
           </div>

@@ -35,9 +35,9 @@ export interface SmartWaterFilter3DProps {
   cameraResetKey: number
 }
 
-const DEFAULT_CAMERA_POS: [number, number, number] = [3.75, 2.75, 3.95]
-const MOBILE_CAMERA_POS: [number, number, number] = [4.65, 3.25, 4.95]
-const DEFAULT_CAMERA_TARGET: [number, number, number] = [0.05, 1.38, -0.1]
+const DEFAULT_CAMERA_POS: [number, number, number] = [4.8, 3.25, 5.05]
+const MOBILE_CAMERA_POS: [number, number, number] = [5.7, 3.75, 6.0]
+const DEFAULT_CAMERA_TARGET: [number, number, number] = [0.18, 1.45, -0.1]
 
 function useHoverCursor() {
   const [hovered, setHovered] = useState(false)
@@ -129,7 +129,7 @@ function CameraController({
       dampingFactor={0.07}
       target={DEFAULT_CAMERA_TARGET}
       minDistance={1.5}
-      maxDistance={9.5}
+      maxDistance={11.5}
       maxPolarAngle={Math.PI / 2 - 0.03}
       onStart={() => {
         animState.current.active = false
